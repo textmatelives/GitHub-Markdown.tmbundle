@@ -12,16 +12,28 @@ class PreviewStyleTest < Minitest::Test
   end
 
   def test_light_highlighter_and_extras_sit_outside_the_dark_media_query
-    before, _after = css.split("@media (prefers-color-scheme: dark)")
+    before, _after = css.split("@media screen and (prefers-color-scheme: dark)")
     assert_includes before, LIGHT
     assert_includes before, "img { max-width: 100%; }"
   end
 
   def test_dark_highlighter_and_page_colours_sit_inside_the_dark_media_query
-    _before, after = css.split("@media (prefers-color-scheme: dark)")
+    _before, after = css.split("@media screen and (prefers-color-scheme: dark)")
     assert_includes after, DARK
     assert_includes after, PreviewStyle::DARK_PAGE
     refute_includes after, LIGHT
+  end
+
+  def test_dark_rules_are_screen_only_so_they_never_reach_paper
+    assert_includes css, "@media screen and (prefers-color-scheme: dark)"
+    refute_includes css, "@media (prefers-color-scheme: dark)"
+  end
+
+  def test_print_forces_the_light_colour_scheme
+    assert_includes css, "@media print { :root { color-scheme: light; } }"
+    _before, print = css.split("@media print")
+    refute_includes print, "#e6edf3"
+    refute_includes print, DARK
   end
 
   def test_page_opts_into_both_colour_schemes
