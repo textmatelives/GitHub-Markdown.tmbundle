@@ -30,10 +30,11 @@ module PreviewStyle
       :root { color-scheme: light dark; }
       #{light}
       #{extra}
-      @media (prefers-color-scheme: dark) {
+      @media screen and (prefers-color-scheme: dark) {
       #{DARK_PAGE}
       #{dark}
       }
+      @media print { :root { color-scheme: light; } }
     CSS
   end
 
